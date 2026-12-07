@@ -21,8 +21,11 @@ public class Db extends SQLiteOpenHelper {
         public String type;      // type de rapport / pénétration
         public String positions; // texte libre
         public int wet;          // -1 non renseigné, 0 non, 1 oui
+        public int foreplay;     // minutes, 0 = non renseigné
         public int moodMe, moodHer;          // 0 non renseigné, sinon 1..5
+        public int pleasureMe, pleasureHer;  // 0 non renseigné, sinon 1..5
         public int satisfMe, satisfHer;      // 0 non renseigné, sinon 1..5
+        public int painMe, painHer;          // 0 non renseigné, sinon 1..5
         public String notes;
     }
 
@@ -34,7 +37,7 @@ public class Db extends SQLiteOpenHelper {
     }
 
     private Db(Context c) {
-        super(c, "carnet.db", null, 1);
+        super(c, "carnet.db", null, 2);
     }
 
     @Override
@@ -43,31 +46,50 @@ public class Db extends SQLiteOpenHelper {
                 "_id INTEGER PRIMARY KEY AUTOINCREMENT," +
                 "ts INTEGER NOT NULL," +
                 "duration INTEGER NOT NULL DEFAULT 0," +
+                "foreplay INTEGER NOT NULL DEFAULT 0," +
                 "type TEXT," +
                 "positions TEXT," +
                 "wet INTEGER NOT NULL DEFAULT -1," +
                 "mood_me INTEGER NOT NULL DEFAULT 0," +
                 "mood_her INTEGER NOT NULL DEFAULT 0," +
+                "pleasure_me INTEGER NOT NULL DEFAULT 0," +
+                "pleasure_her INTEGER NOT NULL DEFAULT 0," +
                 "satisf_me INTEGER NOT NULL DEFAULT 0," +
                 "satisf_her INTEGER NOT NULL DEFAULT 0," +
+                "pain_me INTEGER NOT NULL DEFAULT 0," +
+                "pain_her INTEGER NOT NULL DEFAULT 0," +
                 "notes TEXT)");
         db.execSQL("CREATE INDEX idx_ts ON entry(ts)");
     }
 
     @Override
-    public void onUpgrade(SQLiteDatabase db, int o, int n) { }
+    public void onUpgrade(SQLiteDatabase db, int o, int n) {
+        if (o < 2) {
+            String[] cols = {"foreplay", "pleasure_me", "pleasure_her", "pain_me", "pain_her"};
+            for (String col : cols) {
+                try {
+                    db.execSQL("ALTER TABLE entry ADD COLUMN " + col + " INTEGER NOT NULL DEFAULT 0");
+                } catch (Exception ignored) { }
+            }
+        }
+    }
 
     private ContentValues values(Entry e) {
         ContentValues cv = new ContentValues();
         cv.put("ts", e.ts);
         cv.put("duration", e.duration);
+        cv.put("foreplay", e.foreplay);
         cv.put("type", e.type);
         cv.put("positions", e.positions);
         cv.put("wet", e.wet);
         cv.put("mood_me", e.moodMe);
         cv.put("mood_her", e.moodHer);
+        cv.put("pleasure_me", e.pleasureMe);
+        cv.put("pleasure_her", e.pleasureHer);
         cv.put("satisf_me", e.satisfMe);
         cv.put("satisf_her", e.satisfHer);
+        cv.put("pain_me", e.painMe);
+        cv.put("pain_her", e.painHer);
         cv.put("notes", e.notes);
         return cv;
     }
@@ -111,13 +133,18 @@ public class Db extends SQLiteOpenHelper {
         e.id = c.getLong(c.getColumnIndexOrThrow("_id"));
         e.ts = c.getLong(c.getColumnIndexOrThrow("ts"));
         e.duration = c.getInt(c.getColumnIndexOrThrow("duration"));
+        e.foreplay = c.getInt(c.getColumnIndexOrThrow("foreplay"));
         e.type = c.getString(c.getColumnIndexOrThrow("type"));
         e.positions = c.getString(c.getColumnIndexOrThrow("positions"));
         e.wet = c.getInt(c.getColumnIndexOrThrow("wet"));
         e.moodMe = c.getInt(c.getColumnIndexOrThrow("mood_me"));
         e.moodHer = c.getInt(c.getColumnIndexOrThrow("mood_her"));
+        e.pleasureMe = c.getInt(c.getColumnIndexOrThrow("pleasure_me"));
+        e.pleasureHer = c.getInt(c.getColumnIndexOrThrow("pleasure_her"));
         e.satisfMe = c.getInt(c.getColumnIndexOrThrow("satisf_me"));
         e.satisfHer = c.getInt(c.getColumnIndexOrThrow("satisf_her"));
+        e.painMe = c.getInt(c.getColumnIndexOrThrow("pain_me"));
+        e.painHer = c.getInt(c.getColumnIndexOrThrow("pain_her"));
         e.notes = c.getString(c.getColumnIndexOrThrow("notes"));
         return e;
     }
@@ -182,12 +209,17 @@ public class Db extends SQLiteOpenHelper {
         for (Entry e : all()) {
             sb.append("• ").append(f.format(new Date(e.ts))).append('\n');
             if (e.duration > 0) sb.append("  Durée : ").append(e.duration).append(" min\n");
+            if (e.foreplay > 0) sb.append("  Préliminaires : ").append(e.foreplay).append(" min\n");
             if (e.type != null && !e.type.isEmpty()) sb.append("  Type : ").append(e.type).append('\n');
             if (e.positions != null && !e.positions.isEmpty())
                 sb.append("  Positions : ").append(e.positions).append('\n');
             if (e.wet >= 0) sb.append("  Lubrification : ").append(e.wet == 1 ? "oui" : "non").append('\n');
+            if (e.pleasureMe > 0) sb.append("  Plaisir (moi) : ").append(e.pleasureMe).append("/5\n");
+            if (e.pleasureHer > 0) sb.append("  Plaisir (elle) : ").append(e.pleasureHer).append("/5\n");
             if (e.satisfMe > 0) sb.append("  Satisfaction (moi) : ").append(e.satisfMe).append("/5\n");
             if (e.satisfHer > 0) sb.append("  Satisfaction (elle) : ").append(e.satisfHer).append("/5\n");
+            if (e.painHer > 0) sb.append("  Douleur (elle) : ").append(e.painHer).append("/5\n");
+            if (e.painMe > 0) sb.append("  Douleur (moi) : ").append(e.painMe).append("/5\n");
             if (e.notes != null && !e.notes.isEmpty()) sb.append("  Notes : ").append(e.notes).append('\n');
             sb.append('\n');
         }

@@ -33,10 +33,10 @@ public class EditActivity extends Activity {
     private Db.Entry e;
     private final Calendar cal = Calendar.getInstance();
     private Button dateBtn, timeBtn;
-    private EditText duration, positions, notes;
+    private EditText duration, foreplay, positions, notes;
     private Spinner type, wet;
-    private SeekBar moodMe, moodHer, satisfMe, satisfHer;
-    private TextView moodMeLbl, moodHerLbl, satisfMeLbl, satisfHerLbl;
+    private SeekBar moodMe, moodHer, pleasureMe, pleasureHer, satisfMe, satisfHer, painHer, painMe;
+    private TextView moodMeLbl, moodHerLbl, pleasureMeLbl, pleasureHerLbl, satisfMeLbl, satisfHerLbl, painHerLbl, painMeLbl;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -87,6 +87,13 @@ public class EditActivity extends Activity {
         if (e.duration > 0) duration.setText(String.valueOf(e.duration));
         root.addView(duration);
 
+        root.addView(label("Préliminaires (minutes)"));
+        foreplay = new EditText(this);
+        foreplay.setInputType(InputType.TYPE_CLASS_NUMBER);
+        foreplay.setHint("ex. 15");
+        if (e.foreplay > 0) foreplay.setText(String.valueOf(e.foreplay));
+        root.addView(foreplay);
+
         root.addView(label("Type de rapport"));
         type = spinner(TYPES);
         type.setSelection(typeIndex(e.type));
@@ -113,6 +120,16 @@ public class EditActivity extends Activity {
         moodHer = rating(e.moodHer, moodHerLbl, "Humeur (elle)");
         root.addView(moodHer);
 
+        pleasureMeLbl = label("");
+        root.addView(pleasureMeLbl);
+        pleasureMe = rating(e.pleasureMe, pleasureMeLbl, "Plaisir (moi)");
+        root.addView(pleasureMe);
+
+        pleasureHerLbl = label("");
+        root.addView(pleasureHerLbl);
+        pleasureHer = rating(e.pleasureHer, pleasureHerLbl, "Plaisir (elle)");
+        root.addView(pleasureHer);
+
         satisfMeLbl = label("");
         root.addView(satisfMeLbl);
         satisfMe = rating(e.satisfMe, satisfMeLbl, "Satisfaction (moi)");
@@ -122,6 +139,16 @@ public class EditActivity extends Activity {
         root.addView(satisfHerLbl);
         satisfHer = rating(e.satisfHer, satisfHerLbl, "Satisfaction (elle)");
         root.addView(satisfHer);
+
+        painHerLbl = label("");
+        root.addView(painHerLbl);
+        painHer = rating(e.painHer, painHerLbl, "Douleur (elle)");
+        root.addView(painHer);
+
+        painMeLbl = label("");
+        root.addView(painMeLbl);
+        painMe = rating(e.painMe, painMeLbl, "Douleur (moi)");
+        root.addView(painMe);
 
         root.addView(label("Notes"));
         notes = new EditText(this);
@@ -222,6 +249,8 @@ public class EditActivity extends Activity {
         e.ts = cal.getTimeInMillis();
         String d = duration.getText().toString().trim();
         e.duration = d.isEmpty() ? 0 : safeInt(d);
+        String fp = foreplay.getText().toString().trim();
+        e.foreplay = fp.isEmpty() ? 0 : safeInt(fp);
         int ti = type.getSelectedItemPosition();
         e.type = ti == 0 ? null : TYPES[ti];
         e.positions = positions.getText().toString().trim();
@@ -229,8 +258,12 @@ public class EditActivity extends Activity {
         e.wet = wi == 1 ? 1 : wi == 2 ? 0 : -1;
         e.moodMe = moodMe.getProgress();
         e.moodHer = moodHer.getProgress();
+        e.pleasureMe = pleasureMe.getProgress();
+        e.pleasureHer = pleasureHer.getProgress();
         e.satisfMe = satisfMe.getProgress();
         e.satisfHer = satisfHer.getProgress();
+        e.painHer = painHer.getProgress();
+        e.painMe = painMe.getProgress();
         e.notes = notes.getText().toString().trim();
         Db.get(this).save(e);
         setResult(RESULT_OK);

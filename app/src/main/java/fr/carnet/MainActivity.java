@@ -209,8 +209,13 @@ public class MainActivity extends Activity {
             if (e.type != null && !e.type.isEmpty()) bits.add(e.type);
             if (e.duration > 0) bits.add(e.duration + " min");
             if (e.positions != null && !e.positions.isEmpty()) bits.add(e.positions);
+            if (e.foreplay > 0) bits.add("prélim. " + e.foreplay + " min");
+            if (e.pleasureHer > 0 || e.pleasureMe > 0)
+                bits.add("plaisir " + stars(e.pleasureMe) + "/" + stars(e.pleasureHer));
             if (e.satisfHer > 0 || e.satisfMe > 0)
                 bits.add("satisf. " + stars(e.satisfMe) + "/" + stars(e.satisfHer));
+            if (e.painHer > 0 || e.painMe > 0)
+                bits.add("douleur " + stars(e.painMe) + "/" + stars(e.painHer));
             if (!bits.isEmpty()) {
                 TextView sub = new TextView(MainActivity.this);
                 sub.setText(join(bits));
