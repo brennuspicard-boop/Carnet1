@@ -2,6 +2,36 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF"
-        android:pathData="M54,74s-18,-10.5 -18,-24a9,9 0,0 1,18 -3a9,9 0,0 1,18 3C72,63.5 54,74 54,74Z" />
+
+    <!-- Aubergine : corps -->
+    <path android:fillColor="#8E44AD"
+        android:pathData="M61,64 a9,17 0 1,0 18,0 a9,17 0 1,0 -18,0 Z" />
+    <!-- Aubergine : reflet -->
+    <path android:fillColor="#A569BD"
+        android:pathData="M65,54 q-3,8 0,16 q3,-10 0,-16 Z" />
+    <!-- Aubergine : chapeau -->
+    <path android:fillColor="#4CAF50"
+        android:pathData="M63,47 a7,4 0 1,0 14,0 a7,4 0 1,0 -14,0 Z" />
+    <!-- Aubergine : tige -->
+    <path android:fillColor="#388E3C"
+        android:pathData="M69,40 h2 v8 h-2 Z" />
+
+    <!-- Pêche : corps -->
+    <path android:fillColor="#F2896A"
+        android:pathData="M26,60 a16,16 0 1,0 32,0 a16,16 0 1,0 -32,0 Z" />
+    <!-- Pêche : joue claire -->
+    <path android:fillColor="#F7A98D"
+        android:pathData="M34,52 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 Z" />
+    <!-- Pêche : sillon -->
+    <path android:fillColor="#D9704F"
+        android:pathData="M42,46 q-3,14 0,28 q3,-14 0,-28 Z" />
+    <!-- Pêche : feuille -->
+    <path android:fillColor="#5FB84F"
+        android:pathData="M42,46 q7,-7 13,-4 q-3,8 -13,4 Z" />
+
+    <!-- Gouttes -->
+    <path android:fillColor="#58C6F5"
+        android:pathData="M33,80 q-3,5 0,8 q3,-3 0,-8 Z" />
+    <path android:fillColor="#58C6F5"
+        android:pathData="M80,84 q-2,4 0,6 q2,-2 0,-6 Z" />
 </vector>
